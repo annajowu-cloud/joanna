@@ -62,8 +62,8 @@
   let cases=load();
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
   function persist(){localStorage.setItem(KEY,JSON.stringify(cases))}
-  function numeric(el){el.value=el.value.replace(/\\D/g,'')}
-  function daysInMonth(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+  function numeric(el){el.value=el.value.replace(/[^0-9]/g,'')}
+  function daysInMonth(y,m){const leap=(y%4===0&&y%100!==0)||y%400===0;return [31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m-1]||0}
   function validateDate(){
     const y=+$('year').value,m=+$('month').value,d=+$('day').value;
     const vals=fields.slice(0,3).map(id=>$(id).value);
@@ -122,7 +122,7 @@
     const action=btn.dataset.action;
     if(action==='rename'){const v=prompt('輸入新的個案名稱',c.name);if(v===null)return;c.name=v.trim()||'未命名個案'}
     if(action==='note'){const v=prompt('編輯個案備註',c.notes||'');if(v===null)return;c.notes=v.trim()}
-    if(action==='view'){alert('出生資料\\n個案：'+c.name+'\\n日期時間：'+dateText(c)+'\\n地點：'+(c.place||'未填')+'\\n備註：'+(c.notes||'無')+'\\n\\n目前尚未產生排盤結果。')}
+    if(action==='view'){alert(['出生資料','個案：'+c.name,'日期時間：'+dateText(c),'地點：'+(c.place||'未填'),'備註：'+(c.notes||'無'),'目前尚未產生排盤結果。'].join(String.fromCharCode(10)))}
     if(action==='delete'){if(!confirm('確定刪除此筆個案？此操作無法復原。'))return;cases=cases.filter(x=>x.id!==c.id)}
     c.updatedAt=Date.now();persist();render();
   });
