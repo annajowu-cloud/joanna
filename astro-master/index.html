@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171b2d">
+  <title>星盤大師 Astro Master</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101321;--panel:#191e31;--panel2:#202740;--line:#343d59;--text:#f4f0e8;--muted:#aab2c8;--gold:#d8bd83;--red:#ff8d91;--green:#8ed4b0}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#33304c 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:30px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.brand{display:flex;gap:14px;align-items:center}.mark{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase}.brand h1{font-size:24px;line-height:1.2;margin:3px 0}.status{border:1px solid var(--line);padding:7px 11px;border-radius:30px;color:var(--muted);font-size:12px}
+    .intro{margin:0 0 25px;color:var(--muted);max-width:760px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px}.panel{background:linear-gradient(160deg,rgba(32,39,64,.94),rgba(25,30,49,.97));border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 40px #0002}.panel h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field{min-width:0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}.field input,.search,.notes{width:100%;background:#111729;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);outline:none}.field input:focus,.search:focus,.notes:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d8bd8318}.field input[aria-invalid=true]{border-color:var(--red)}.timegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}.hint{font-size:11px;color:var(--muted);margin-top:5px;min-height:17px}.hint.error{color:var(--red)}.hint.ok{color:var(--green)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;background:#252e49;color:var(--text)}.btn.primary{background:var(--gold);color:#171b2d;border-color:var(--gold);font-weight:700}.btn:disabled{opacity:.45;cursor:not-allowed}.notice{margin-top:17px;padding:13px 14px;border:1px solid #8d7442;border-radius:12px;background:#8d74421a;color:#e8d6ae;font-size:13px}.notice strong{display:block;margin-bottom:3px}.listhead{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-bottom:14px}.count{color:var(--muted);font-size:12px}.search{margin-bottom:12px}.records{display:grid;gap:10px}.record{padding:14px;border:1px solid var(--line);border-radius:12px;background:#12182a}.recordtop{display:flex;justify-content:space-between;gap:10px}.record h3{font-size:15px;margin:0 0 4px}.record p{font-size:12px;color:var(--muted);margin:0}.record .meta{margin-top:8px;color:var(--gold)}.recordactions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px;padding:6px 9px;border-radius:8px}.empty{padding:30px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:26px}.hidden{display:none!important}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.shell{padding:22px 14px 50px}.panel{padding:18px}}@media(max-width:430px){.formgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.field input{padding:10px 8px}.top{align-items:flex-start}.status{max-width:130px;text-align:center}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand"><div class="mark">✧</div><div><div class="eyebrow">Astrology Chart Studio</div><h1>星盤大師</h1></div></div>
+    <div class="status">MVP｜本機資料模式</div>
+  </header>
+  <p class="intro">把出生資料化為可核對的星盤資料。每筆個案獨立保存，修改出生資訊時不覆蓋舊紀錄。</p>
+  <main class="layout">
+    <section class="panel">
+      <h2>建立排盤個案</h2>
+      <p class="sub">請輸入出生當地的民用時間。日期與時間會即時驗證。</p>
+      <form id="caseForm" novalidate>
+        <div class="field wide"><label for="caseName">個案名稱</label><input id="caseName" maxlength="80" placeholder="例如：個案 A／本人命盤"></div>
+        <div style="height:12px"></div>
+        <div class="field"><label for="year">出生年（西元）</label><input id="year" inputmode="numeric" autocomplete="off" placeholder="YYYY" maxlength="4"></div>
+        <div class="field"><label for="month">出生月</label><input id="month" inputmode="numeric" autocomplete="off" placeholder="MM" maxlength="2"></div>
+        <div class="field"><label for="day">出生日</label><input id="day" inputmode="numeric" autocomplete="off" placeholder="DD" maxlength="2"></div>
+        <div id="dateHint" class="hint wide" aria-live="polite">日期格式：西元年／月／日。</div>
+        <div class="timegrid wide">
+          <div class="field"><label for="hour">出生時（24 小時制）</label><input id="hour" inputmode="numeric" autocomplete="off" placeholder="HH" maxlength="2"></div>
+          <div class="field"><label for="minute">出生分</label><input id="minute" inputmode="numeric" autocomplete="off" placeholder="MM" maxlength="2"></div>
+        </div>
+        <div id="timeHint" class="hint wide" aria-live="polite">時：00–23；分：00–59。</div>
+        <div class="field wide"><label for="place">出生城市／地點</label><input id="place" maxlength="120" placeholder="例如：台灣台中市"></div>
+        <div class="hint wide">目前先記錄地點文字；正式排盤前必須由地理編碼服務確認經緯度及歷史時區。</div>
+        <div class="field wide"><label for="notes">備註（選填）</label><textarea class="notes" id="notes" rows="3" maxlength="2000" placeholder="出生時間來源、校時說明或個案備註"></textarea></div>
+        <div class="actions wide">
+          <button class="btn primary" id="saveBtn" type="submit">保存出生資料</button>
+          <button class="btn" type="reset" id="resetBtn">清空表單</button>
+        </div>
+      </form>
+      <div class="notice"><strong>排盤引擎尚未接入</strong>此版本不會假造行星度數、宮頭或相位。保存個案功能可先測試；精確排盤須待 Swiss Ephemeris 計算服務、地點與時區驗證完成後啟用。</div>
+    </section>
+    <section class="panel">
+      <div class="listhead"><div><h2>個案紀錄</h2><p class="sub" style="margin:4px 0 0">搜尋、檢視、改名、備註與刪除</p></div><span class="count" id="count">0 筆</span></div>
+      <input id="search" class="search" type="search" placeholder="搜尋名稱、日期、地點或備註…" aria-label="搜尋個案">
+      <div id="records" class="records"><div class="empty">尚無個案紀錄。先建立第一筆出生資料。</div></div>
+    </section>
+  </main>
+  <p class="foot">星盤大師 MVP · 資料目前僅儲存在此瀏覽器，不會同步至其他裝置。請勿用於尚未取得當事人同意的敏感個案資料。</p>
+</div>
+<script>
+(() => {
+  const KEY='astro-master-cases-v0.1';
+  const $=id=>document.getElementById(id);
+  const fields=['year','month','day','hour','minute'];
+  let cases=load();
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+  function persist(){localStorage.setItem(KEY,JSON.stringify(cases))}
+  function numeric(el){el.value=el.value.replace(/\\D/g,'')}
+  function daysInMonth(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+  function validateDate(){
+    const y=+$('year').value,m=+$('month').value,d=+$('day').value;
+    const vals=fields.slice(0,3).map(id=>$(id).value);
+    let message='日期格式：西元年／月／日。',ok=false;
+    if(vals.every(v=>v!=='')){
+      if(y<1||y>9999)message='年份請輸入 1–9999。';
+      else if(m<1||m>12)message='月份必須介於 1–12。';
+      else if(d<1||d>daysInMonth(y,m))message=m===2&&d===29?'此年份不是閏年，2 月沒有 29 日。':m+' 月最多 '+daysInMonth(y,m)+' 日。';
+      else {message='日期有效。';ok=true}
+    }else if(vals.some(Boolean))message='請完整輸入年、月、日三欄。';
+    $('dateHint').textContent=message;$('dateHint').className='hint wide '+(ok?'ok':vals.some(Boolean)&&vals.every(Boolean)?'error':'');
+    ['year','month','day'].forEach((id,i)=>$(id).setAttribute('aria-invalid',vals.every(Boolean)&&!ok?'true':'false'));
+    return ok;
+  }
+  function validateTime(){
+    const h=$('hour').value,m=$('minute').value,complete=h!==''&&m!=='';
+    const ok=complete&&+h>=0&&+h<=23&&+m>=0&&+m<=59;
+    let msg='時：00–23；分：00–59。';
+    if(complete&&!ok)msg='時間無效。時必須為 00–23，分必須為 00–59。';
+    else if(complete&&ok)msg='時間有效。';
+    else if(h||m)msg='請完整輸入時與分。';
+    $('timeHint').textContent=msg;$('timeHint').className='hint wide '+(ok?'ok':complete?'error':'');
+    ['hour','minute'].forEach(id=>$(id).setAttribute('aria-invalid',complete&&!ok?'true':'false'));
+    return ok;
+  }
+  fields.forEach(id=>$(id).addEventListener('input',()=>{numeric($(id));validateDate();validateTime()}));
+  function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function dateText(c){return [c.year,String(c.month).padStart(2,'0'),String(c.day).padStart(2,'0')].join('-')+' '+String(c.hour).padStart(2,'0')+':'+String(c.minute).padStart(2,'0')}
+  function render(){
+    const q=$('search').value.trim().toLowerCase();
+    const filtered=cases.filter(c=>[c.name,c.place,c.notes,dateText(c)].join(' ').toLowerCase().includes(q));
+    $('count').textContent=cases.length+' 筆';
+    $('records').innerHTML=filtered.length?filtered.sort((a,b)=>b.updatedAt-a.updatedAt).map(c=>`
+      <article class="record" data-id="${esc(c.id)}">
+        <div class="recordtop"><div><h3>${esc(c.name||'未命名個案')}</h3><p>${esc(dateText(c))} · ${esc(c.place||'未填地點')}</p></div></div>
+        <p class="meta">排盤狀態：等待精確計算引擎</p>
+        ${c.notes?'<p style="margin-top:8px">'+esc(c.notes)+'</p>':''}
+        <div class="recordactions">
+          <button class="btn small" data-action="rename">改名</button>
+          <button class="btn small" data-action="note">編輯備註</button>
+          <button class="btn small" data-action="view">查看資料</button>
+          <button class="btn small" data-action="delete">刪除</button>
+        </div>
+      </article>`).join(''):'<div class="empty">沒有符合條件的個案。</div>';
+  }
+  $('caseForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const valid=validateDate()&&validateTime();
+    if(!valid){$('dateHint').scrollIntoView({block:'nearest'});return}
+    const c={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:$('caseName').value.trim()||'未命名個案',year:+$('year').value,month:+$('month').value,day:+$('day').value,hour:+$('hour').value,minute:+$('minute').value,place:$('place').value.trim(),notes:$('notes').value.trim(),createdAt:Date.now(),updatedAt:Date.now(),calculationStatus:'not-connected'};
+    cases.push(c);persist();render();$('caseForm').reset();validateDate();validateTime();
+  });
+  $('records').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-action]');if(!btn)return;
+    const card=btn.closest('[data-id]'),c=cases.find(x=>x.id===card.dataset.id);if(!c)return;
+    const action=btn.dataset.action;
+    if(action==='rename'){const v=prompt('輸入新的個案名稱',c.name);if(v===null)return;c.name=v.trim()||'未命名個案'}
+    if(action==='note'){const v=prompt('編輯個案備註',c.notes||'');if(v===null)return;c.notes=v.trim()}
+    if(action==='view'){alert('出生資料\\n個案：'+c.name+'\\n日期時間：'+dateText(c)+'\\n地點：'+(c.place||'未填')+'\\n備註：'+(c.notes||'無')+'\\n\\n目前尚未產生排盤結果。')}
+    if(action==='delete'){if(!confirm('確定刪除此筆個案？此操作無法復原。'))return;cases=cases.filter(x=>x.id!==c.id)}
+    c.updatedAt=Date.now();persist();render();
+  });
+  $('search').addEventListener('input',render);
+  $('resetBtn').addEventListener('click',()=>setTimeout(()=>{validateDate();validateTime()},0));
+  render();validateDate();validateTime();
+})();
+</script>
+</body>
+</html>
